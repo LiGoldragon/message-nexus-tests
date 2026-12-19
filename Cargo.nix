@@ -606,6 +606,22 @@ rec {
         };
         resolvedDefaultFeatures = [ "datom" "default" ];
       };
+      "fastrand" = rec {
+        crateName = "fastrand";
+        version = "2.5.0";
+        edition = "2018";
+        sha256 = "08q2r30y62winysimnlpbvw9kiwn0rmdlidqlmzd6z90mv764z6s";
+        authors = [
+          "Stjepan Glavina <stjepang@gmail.com>"
+        ];
+        features = {
+          "default" = [ "std" ];
+          "getrandom" = [ "dep:getrandom" ];
+          "js" = [ "std" "getrandom" ];
+          "std" = [ "alloc" ];
+        };
+        resolvedDefaultFeatures = [ "alloc" "default" "std" ];
+      };
       "fnv" = rec {
         crateName = "fnv";
         version = "1.0.7";
@@ -985,8 +1001,8 @@ rec {
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         dependencies = [
           {
@@ -1060,8 +1076,8 @@ rec {
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         dependencies = [
           {
@@ -1107,8 +1123,8 @@ rec {
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         libName = "message_contract";
         dependencies = [
@@ -1176,14 +1192,14 @@ rec {
       };
       "message-nexus-daemon" = rec {
         crateName = "message-nexus-daemon";
-        version = "0.2.0";
+        version = "0.2.1";
         edition = "2021";
         crateBin = [];
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         libName = "message_nexus";
         dependencies = [
@@ -1273,7 +1289,7 @@ rec {
       };
       "message-nexus-tests" = rec {
         crateName = "message-nexus-tests";
-        version = "0.1.1";
+        version = "0.1.2";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "message_nexus_tests";
@@ -1371,14 +1387,14 @@ rec {
       };
       "message-nexus-translator" = rec {
         crateName = "message-nexus-translator";
-        version = "0.2.0";
+        version = "0.2.1";
         edition = "2021";
         crateBin = [];
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         libName = "message_translator";
         dependencies = [
@@ -1425,13 +1441,13 @@ rec {
       };
       "message-nexus-wire" = rec {
         crateName = "message-nexus-wire";
-        version = "0.2.0";
+        version = "0.2.1";
         edition = "2021";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://www.github.com/LiGoldragon/message-nexus";
-          rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f";
-          sha256 = "0nyzf95ah1vbbsh925bzk18qj3yypxk1i0bkcvv2srpmzwmya7wk";
+          rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea";
+          sha256 = "0i6i1d91ivfxz2yh39qwqlmvfq4xwc3w3zmwm9b5vp80fs44g16s";
         };
         libName = "message_nexus_wire";
         dependencies = [
@@ -1457,6 +1473,11 @@ rec {
           {
             name = "signal";
             packageId = "signal";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "tempfile";
+            packageId = "tempfile";
             usesDefaultFeatures = false;
           }
           {
@@ -1823,6 +1844,25 @@ rec {
           "zerocopy" = [ "fs" "uio" ];
         };
         resolvedDefaultFeatures = [ "default" "feature" "fs" "memoffset" "poll" "process" "signal" "socket" "user" ];
+      };
+      "once_cell" = rec {
+        crateName = "once_cell";
+        version = "1.21.4";
+        edition = "2021";
+        sha256 = "0l1v676wf71kjg2khch4dphwh1jp3291ffiymr2mvy1kxd5kwz4z";
+        authors = [
+          "Aleksey Kladov <aleksey.kladov@gmail.com>"
+        ];
+        features = {
+          "alloc" = [ "race" ];
+          "atomic-polyfill" = [ "critical-section" ];
+          "critical-section" = [ "dep:critical-section" "portable-atomic" ];
+          "default" = [ "std" ];
+          "parking_lot" = [ "dep:parking_lot_core" ];
+          "portable-atomic" = [ "dep:portable-atomic" ];
+          "std" = [ "alloc" ];
+        };
+        resolvedDefaultFeatures = [ "alloc" "race" "std" ];
       };
       "pin-project-lite" = rec {
         crateName = "pin-project-lite";
@@ -2467,6 +2507,46 @@ rec {
           "test" = [ "syn-test-suite/all-features" ];
         };
         resolvedDefaultFeatures = [ "clone-impls" "default" "derive" "extra-traits" "full" "parsing" "printing" "proc-macro" "visit" "visit-mut" ];
+      };
+      "tempfile" = rec {
+        crateName = "tempfile";
+        version = "3.27.0";
+        edition = "2021";
+        sha256 = "1gblhnyfjsbg9wjg194n89wrzah7jy3yzgnyzhp56f3v9jd7wj9j";
+        authors = [
+          "Steven Allen <steven@stebalien.com>"
+          "The Rust Project Developers"
+          "Ashley Mannix <ashleymannix@live.com.au>"
+          "Jason White <me@jasonwhite.io>"
+        ];
+        dependencies = [
+          {
+            name = "fastrand";
+            packageId = "fastrand";
+          }
+          {
+            name = "once_cell";
+            packageId = "once_cell";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "rustix";
+            packageId = "rustix";
+            target = { target, features }: ((target."unix" or false) || ("wasi" == target."os" or null));
+            features = [ "fs" ];
+          }
+          {
+            name = "windows-sys";
+            packageId = "windows-sys";
+            target = { target, features }: (target."windows" or false);
+            features = [ "Win32_Storage_FileSystem" "Win32_Foundation" ];
+          }
+        ];
+        features = {
+          "default" = [ "getrandom" ];
+          "getrandom" = [ "dep:getrandom" ];
+        };
       };
       "thiserror" = rec {
         crateName = "thiserror";

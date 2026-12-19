@@ -1,5 +1,35 @@
 # Upgrades
 
+## 0.1.2 — the lanes against a socket; the Matrix file's staging
+
+Tests of message-nexus 0.2.1 (`353ac02`; UPGRADES there): 75 tests, 62 and 13 new.
+
+| Greeting | tested |
+|---|---|
+| public socket | `7413983324309847871` (unchanged) |
+| meta socket | `-8843218506556817923` (unchanged) |
+
+- **`tests/lanes.rs`** (audit 2pvz, finding 3): the real `Lanes` against a
+  fake peer on a Unix socket, built from the signal library's `Dispatch`,
+  `Delivery`, `HandshakeReceipt` and framing. A peer on another digest is
+  refused at the greeting and gives `Unsubmitted`, and is sent no query; a peer
+  that ends the connection after the query, or ends the exchange without an
+  answer, gives `Unanswered`; a peer that answers twice gives `Unanswered`
+  (neither answer is taken), and the next call, a new connection, is answered.
+  Over the Nexus: a Codex that answers a List twice leaves out its threads and
+  the Capsule's are kept; a Send, or a Prompt, answered twice is
+  `Unobserved.Unanswered`, and the next Send goes on.
+- **`tests/matrix_file.rs`** (audit 2pvz, finding 2): nothing of the writer's is
+  left beside the file, a file of another writer, or of an earlier version's
+  `.next`, is untouched, a first Matrix is refused, `Present`, where a file is
+  there, a first Matrix into a missing directory makes nothing, and eight
+  creators, then eight writers, at once leave one file.
+- **The pin.** The message-nexus crates, and the `github.com` patch of
+  `message` and `loom`, are at `353ac02` (Message Nexus 0.2.1), by git; no
+  path patch is left. Cargo.lock and Cargo.nix are regenerated. The process
+  tests run with `MESSAGE_NEXUS_PACKAGE` set to the Message package built from
+  that rev.
+
 ## 0.1.1 — the live proof
 
 `proof/live-message.sh` proves the Message Nexus live on Prometheus: a test

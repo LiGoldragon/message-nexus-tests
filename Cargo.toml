@@ -1,11 +1,11 @@
 [package]
 name = "message-nexus-tests"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.89"
 publish = false
 
-# The tests of Message Nexus 0.2.0, run through the public surface of its
+# The tests of Message Nexus 0.2.1, run through the public surface of its
 # crates, taken by git at the commit whose behaviour they test. A new commit is
 # tested by repinning that rev in the workspace dependencies below, the one
 # place it is written: the flake builds the Message package from these same
@@ -14,24 +14,24 @@ publish = false
 [workspace]
 
 [workspace.dependencies]
-message-contract = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
-message-nexus-wire = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
-message-nexus-daemon = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
-message-nexus-translator = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
+message-contract = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
+message-nexus-wire = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
+message-nexus-daemon = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
+message-nexus-translator = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
 # The message contract and the Loom's library, at the same rev.
-message = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
-loom = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
+message = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
+loom = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
 
 # The Capsule and the Codex Harness Nexus depend on message and loom by git rev
-# 2192306 of message-nexus; the Message Nexus 0.2.0 holds them at the rev above.
+# 2192306 of message-nexus; the Message Nexus 0.2.1 holds them at the rev above.
 # The patch sends every rev of that repository to the one rev, so one Message
 # and one ThreadName are in the build. Cargo refuses a patch that names the
 # patched URL ("points to the same source"), so every message-nexus crate here
 # is taken by the www.github.com spelling of the one repository, a URL Cargo
 # does not take for the other.
 [patch."https://github.com/LiGoldragon/message-nexus"]
-message = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
-loom = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "78a777cc4d7981faf47106f9f1096bc22d6ca41f" }
+message = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
+loom = { git = "https://www.github.com/LiGoldragon/message-nexus", rev = "353ac02762454d6e72d34a4a7caf4a92e59334ea" }
 
 [features]
 default = []
