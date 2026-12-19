@@ -11,6 +11,9 @@ use capsule::signal::Session;
 use message_contract::matrix::Configuration;
 use message_nexus_tests::{package_binary, Sandbox};
 use message_nexus_wire::matrix_file::MatrixFile;
+use nix::errno::Errno;
+use nix::sys::signal::{killpg, Signal};
+use nix::unistd::Pid;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -138,16 +141,81 @@ impl Pair {
     }
 }
 
+impl Pair {
+    /// Ends the pair's whole group, as the translator's own contract crate
+    /// ends the group of a process it started: one `killpg`, then the wait
+    /// for the pair's own process. A group already gone (`ESRCH`) has nothing
+    /// left to end; any other failure is told.
+    fn ended(&mut self) -> Result<(), String> {
+        let group = i32::try_from(self.child.id())
+            .map_err(|error| format!("the pair's process id is not a group: {error}"))?;
+        match killpg(Pid::from_raw(group), Signal::SIGKILL) {
+            Ok(()) | Err(Errno::ESRCH) => {}
+            Err(errno) => return Err(format!("killpg of the pair's group {group}: {errno}")),
+        }
+        self.child
+            .wait()
+            .map(|_| ())
+            .map_err(|error| format!("the wait for the pair's process {group}: {error}"))
+    }
+}
+
 impl Drop for Pair {
     fn drop(&mut self) {
-        let group = format!("-{}", self.child.id());
-        let _ = Command::new("kill")
-            .args(["-KILL", "--", &group])
-            .stderr(Stdio::null())
-            .status();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        // A failure is told on standard error, and the scenario goes on: a
+        // panic here would abort a scenario that is already panicking.
+        if let Err(failure) = self.ended() {
+            eprintln!("the pair was not ended: {failure}");
+        }
     }
+}
+
+/// A process of a group, as `/proc` shows it: its id and the name of its
+/// executable.
+#[derive(Debug, PartialEq, Eq)]
+struct Member {
+    process: u32,
+    executable: String,
+}
+
+/// The processes still running in the group `group`, found in `/proc`; a
+/// process that has ended and is only waiting to be reaped is not running.
+fn running_in(group: u32) -> Vec<Member> {
+    let mut members = Vec::new();
+    for entry in std::fs::read_dir("/proc").expect("/proc").flatten() {
+        let Some(process) = entry
+            .file_name()
+            .to_str()
+            .and_then(|name| name.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        // The fields after the name, which is in parentheses and may hold
+        // any character: the state, the parent, then the group.
+        let Ok(stat) = std::fs::read_to_string(entry.path().join("stat")) else {
+            continue;
+        };
+        let Some((_, fields)) = stat.rsplit_once(')') else {
+            continue;
+        };
+        let mut fields = fields.split_whitespace();
+        let (state, _parent, process_group) = (fields.next(), fields.next(), fields.next());
+        if state == Some("Z") || state == Some("X") || process_group != Some(&group.to_string()) {
+            continue;
+        }
+        let executable = std::fs::read_link(entry.path().join("exe"))
+            .ok()
+            .and_then(|path| {
+                path.file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+            })
+            .unwrap_or_default();
+        members.push(Member {
+            process,
+            executable,
+        });
+    }
+    members
 }
 
 /// Waits until `condition` holds, and says whether it did within `WAIT`.
@@ -296,5 +364,28 @@ fn the_nexus_does_not_start_on_a_matrix_file_of_another_format() {
     assert_eq!(
         std::fs::read(place.matrix_path()).expect("the file"),
         b"an earlier format"
+    );
+}
+
+#[test]
+fn a_dropped_pair_leaves_no_nexus_or_translator_process_behind() {
+    let place = Place::new("pd");
+    let pair = place.open_pair();
+    let group = pair.child.id();
+    // The Nexus is up when its public socket is open, and the translator it
+    // asked is up with it.
+    let running = running_in(group);
+    for executable in ["message-nexus", "message-translator"] {
+        assert!(
+            running.iter().any(|member| member.executable == executable),
+            "no {executable} in the pair's group: {running:?}\n{}",
+            pair.said()
+        );
+    }
+    drop(pair);
+    assert!(
+        waited(|| running_in(group).is_empty()),
+        "left behind: {:?}",
+        running_in(group)
     );
 }

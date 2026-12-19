@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The live proof of the Message Nexus 0.2.0: the Message pair, the Capsule pair
+# The live proof of the Message Nexus 0.3.0: the Message pair, the Capsule pair
 # and the Codex Harness pair in one place, the Capsule on a Herdr of its own
 # and the Codex Harness on a Codex app-server of its own. It is run by hand.
 #

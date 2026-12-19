@@ -1,32 +1,26 @@
 # Message Nexus tests
 
 The tests of the [Message Nexus](https://github.com/LiGoldragon/message-nexus)
-0.2.1, apart from its code. They run through the public surface of its crates
+0.3.0, apart from its code. They run through the public surface of its crates
 (`message-contract`, `message-nexus-wire`, `message-nexus-daemon`,
-`message-nexus-translator`, with `message` and `loom`), taken by git at the one
-rev the workspace pins, and through the Message package built from that same
-rev. Each scenario that touches the filesystem holds a `Sandbox`
-(`src/lib.rs`): a directory of its own under the temporary directory, removed
-when the scenario ends.
+`message-nexus-translator`), and through the Message package built from the
+same crates. `message` and `loom` come from
+[signal-message-nexus](https://github.com/LiGoldragon/signal-message-nexus) at
+`865d0e4` (`message` 0.2.0, `loom` 1.3.0), as Message Nexus 0.3.0, the Capsule
+(1.3.1) and the Codex Harness Nexus (1.3.0) take them, so the graph holds one
+`Message` and one `ThreadName`. Each scenario that touches the filesystem holds
+a `Sandbox` (`src/lib.rs`): a directory of its own under the temporary
+directory, removed when the scenario ends.
 
 The pin is written in the workspace dependencies of `Cargo.toml`: the
-message-nexus crates at `353ac02`, the commit of 0.2.1. The shared libraries
-(the Capsule's contract at capsule-nexus `e2edf14`, the Codex Harness Nexus's
-contract at codex-harness-nexus `8592cec`, the harness library at `1baa0d9`,
-signal, nexus, translator, datom-codec) are pinned at the revs the
-message-nexus repository holds.
+message-nexus crates at `51be975` (0.3.0, branch `notion-message`). The shared libraries are pinned at the revs
+Message Nexus 0.3.0 holds: capsule-nexus `f779ba5`, codex-harness-nexus
+`04885fe`, harness-nexus-library `66a018e`, signal 18.0.0 (`1ba7c85`), nexus
+0.18.0 (`b066d9d`), the translator sub-crates together at `ff0629a` and its
+root at `6c878ba`, datom-codec `f95ddde`.
 
-The Capsule and the Codex Harness Nexus depend on `message` and `loom` by git
-rev `2192306` of message-nexus; the Nexus holds them at `353ac02`. A
-`[patch."https://github.com/LiGoldragon/message-nexus"]` sends every rev to the
-one, so one Message and one ThreadName are in the build. Cargo refuses a patch
-that names the patched URL, so every message-nexus crate here is taken as
-`https://www.github.com/LiGoldragon/message-nexus`, a URL Cargo does not take
-for `https://github.com/LiGoldragon/message-nexus`, the repository the Capsule
-and Codex name.
-
-A new message-nexus commit is tested by changing that rev (the dependencies and
-the patch), then `cargo update -p message-contract` (the lock) and
+A new message-nexus commit is tested by changing that rev, then
+`cargo update -p message-contract` (the lock) and
 `nix run github:LiGoldragon/build-base#crate2nix -- generate` (`Cargo.nix`).
 
 ## What runs
@@ -63,8 +57,10 @@ the patch), then `cargo update -p message-contract` (the lock) and
   answer, `Unanswered`; a peer that answers twice, `Unanswered`, the Nexus
   leaving out that Nexus's threads at a List and answering a Send
   `Unobserved`, and going on at the next call.
-- `tests/contract.rs`: the greeting of each socket, what each contract's
-  digest covers, and the refusal of a peer on another contract.
+- `tests/contract.rs`: the greeting of each socket (the `Input`'s digest
+  composed with the `Output`'s, pinned) and of the two peers the Nexus calls,
+  what each `Input`'s digest covers, and the refusal of a peer on another
+  greeting.
 - `tests/wire.rs`: the socket names, the Matrix file's name, and where the
   Capsule's and Codex's sockets are found.
 - `tests/mint.rs` (feature `text`): the id, four characters of
@@ -79,7 +75,10 @@ the patch), then `cargo update -p message-contract` (the lock) and
   of its own: no file, the sessions of a file read at the start, a file the
   tool wrote, a Configure kept for the next start, and a file of another
   format refusing the start. No Capsule or Codex Harness Nexus is in the
-  place; the Nexus reports the one it cannot reach and goes on.
+  place; the Nexus reports the one it cannot reach and goes on. A `Pair` is
+  ended with one `killpg` of its process group, a failure told on standard
+  error; a dropped pair leaves no Nexus or translator process behind, which
+  `/proc` shows.
 
 The emission is Mint alone: the Notion's `NameRead` is not built, as the
 Capsule's List and the Codex Harness Nexus's List give each thread's name

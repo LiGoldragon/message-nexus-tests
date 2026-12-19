@@ -1,5 +1,53 @@
 # Upgrades
 
+## 0.2.0 — the tests of Message Nexus 0.3.0: the repin of 82n3, and the pair ended by `killpg`
+
+Tests of message-nexus 0.3.0 (UPGRADES there): 78 tests, 75 and 3 new. The
+message-nexus crates are taken at `51be975`, in place of `353ac02`.
+
+| Greeting | 0.1.2 (Message Nexus 0.2.1) | tested now (0.3.0) |
+|---|---|---|
+| public socket (`message::signal::Input`) | `7413983324309847871` | `1242835372505823096` |
+| meta socket | `-8843218506556817923` | `7477808729481109457` |
+| the Capsule's public socket (1.3.1) | `3201765465725208255` | `1933157206963538476` |
+| the Codex Harness Nexus's public socket (1.3.0) | `8241496181835172281` | `310933609081210913` |
+
+- **The pins.** The spelling `https://www.github.com/LiGoldragon/message-nexus`
+  is gone: the repository is named `https://github.com/LiGoldragon/message-nexus`.
+  `message` 0.2.0 and `loom` 1.3.0 are taken from signal-message-nexus
+  `865d0e4fa0cec37f70fd3cfc51a65133cce329dc`. The rest is on the pins of
+  Message Nexus 0.3.0: capsule-nexus `f779ba5` (1.3.1), codex-harness-nexus
+  `04885fe` (1.3.0), harness-nexus-library `66a018e` (1.1.0), signal `1ba7c85`
+  (18.0.0), nexus `b066d9d` (0.18.0), translator-client, -contract and
+  -serving together at `ff0629a`, the translator root at `6c878ba`.
+  datom-codec `f95ddde` stays.
+- **The rules.** `Contracted` bounds that mean the greeting are `Greeting`
+  (`tests/lanes.rs`: the fake peer's `Query`, the receipts, the greetings);
+  the per-file `DIGEST` constants are gone, so a greeting is read as
+  `<X as Greeting>::GREETING` and a type's own digest as
+  `<X as Contracted>::CONTRACT_DIGEST`. `tests/contract.rs` is rewritten on
+  them: the four greetings above pinned, a greeting as the `Input`'s digest
+  composed with the `Output`'s, what the public and meta `Input`s cover, the
+  Matrix's own digest (`-8505288310260681425`), and the call the public socket
+  carries bearing the signal's own greeting. The emission structs of the
+  message contract keep their `…_Data` names at this Ethos Zero (they were
+  checked by building), so no emission rename was made.
+- **Audit yv3h (a).** A launched `Pair` is ended by one `killpg` of its
+  process group (`nix` 0.30, the `signal` feature, under `text`), then the
+  wait for its process, as translator's contract crate ends a group; a group
+  already gone (`ESRCH`) is not a failure, any other is told on standard
+  error and the scenario goes on. The `kill` program is no longer run.
+- **Audit yv3h (b).** `a_dropped_pair_leaves_no_nexus_or_translator_process_behind`
+  (`tests/process.rs`): with the pair's socket open, `/proc` shows
+  `message-nexus` and `message-translator` in its group, and after the drop no
+  process of the group is left running.
+- **Audit yv3h (c).** Every comment names Message Nexus 0.3.0 alike (the
+  Cargo.toml, the README, the flake's description, `proof/live-message.sh`'s
+  header). The proof was not run again at this release.
+- **The gate** is `fmt`, `clippy --all-targets --all-features -D warnings`
+  and the flake's `checks.default`, which runs the scenarios against the
+  package built from `51be975`.
+
 ## 0.1.2 — the lanes against a socket; the Matrix file's staging
 
 Tests of message-nexus 0.2.1 (`353ac02`; UPGRADES there): 75 tests, 62 and 13 new.

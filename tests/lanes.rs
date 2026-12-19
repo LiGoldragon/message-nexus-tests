@@ -1,6 +1,6 @@
 //! The Message Nexus's real `Lanes`, against a socket: each call is one
-//! connection to a peer's public socket, greeted with the peer's contract
-//! digest, one query, and the answer read to the exchange's end. The peer is a
+//! connection to a peer's public socket, greeted with the peer's
+//! greeting, one query, and the answer read to the exchange's end. The peer is a
 //! fake that listens on a Unix socket in the scenario's sandbox, and speaks
 //! as a Nexus does (`nexus-serving`'s public connection): it reads the
 //! greeting and answers its receipt, which ends the connection where it
@@ -26,8 +26,8 @@ use message_nexus_wire::matrix_file::MatrixFile;
 use message_nexus_wire::ValidAdmission;
 use nexus_serving::Unobserved;
 use signal::{
-    ByteViewable, Conclusion, Contracted, Delivery, Dispatch, FrameCapacity, FrameError,
-    FrameReading, FrameWriting, HandshakeReceipt, Restorable, Signal, Signalizable,
+    ByteViewable, Conclusion, Delivery, Dispatch, FrameCapacity, FrameError, FrameReading,
+    FrameWriting, Greeting, HandshakeReceipt, Restorable, Signal, Signalizable,
 };
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
@@ -72,7 +72,7 @@ struct Peer<Query> {
 
 impl<Query> Peer<Query>
 where
-    Query: Contracted + Send + 'static,
+    Query: Greeting + Send + 'static,
     Dispatch<Query>: rkyv::Archive,
     Signal<Dispatch<Query>>: Restorable<Dispatch<Query>>,
 {
@@ -278,11 +278,11 @@ fn a_peer_that_answers_once_is_read_to_its_end() {
         Ok(listed(vec![claude("main", "1", "Loom")]))
     );
     let found = peer.found();
-    // The greeting is the Capsule contract's digest, then the query as sent.
+    // The greeting is the Capsule's own, then the query as sent.
     assert_eq!(
         found[0].received,
         vec![
-            Dispatch::Greet(CapsuleInput::greeting()),
+            Dispatch::Greet(<CapsuleInput as Greeting>::greeting()),
             Dispatch::Query(list_of("main"))
         ]
     );
@@ -292,18 +292,22 @@ fn a_peer_that_answers_once_is_read_to_its_end() {
 fn a_peer_on_another_digest_is_refused_at_the_greeting_and_nothing_is_submitted() {
     let sandbox = Sandbox::new("lanes-digest");
     // Each lane's peer holds the other's contract: it receipts the greeting
-    // with its own digest, as a Nexus built from another contract does.
-    let other_of_capsule = CodexInput::receipt(&CapsuleInput::greeting());
-    let other_of_codex = CapsuleInput::receipt(&CodexInput::greeting());
+    // with its own greeting, as a Nexus built from another contract does.
+    let other_of_capsule =
+        <CodexInput as Greeting>::receipt(&<CapsuleInput as Greeting>::greeting());
+    let other_of_codex = <CapsuleInput as Greeting>::receipt(&<CodexInput as Greeting>::greeting());
     assert_eq!(
         other_of_capsule,
-        HandshakeReceipt::ContractMismatch(CodexInput::CONTRACT_DIGEST)
+        HandshakeReceipt::ContractMismatch(<CodexInput as Greeting>::GREETING)
     );
     assert_eq!(
         other_of_codex,
-        HandshakeReceipt::ContractMismatch(CapsuleInput::CONTRACT_DIGEST)
+        HandshakeReceipt::ContractMismatch(<CapsuleInput as Greeting>::GREETING)
     );
-    assert_ne!(CapsuleInput::CONTRACT_DIGEST, CodexInput::CONTRACT_DIGEST);
+    assert_ne!(
+        <CapsuleInput as Greeting>::GREETING,
+        <CodexInput as Greeting>::GREETING
+    );
 
     let capsule = socket_in(&sandbox, "capsule.sock");
     let codex = socket_in(&sandbox, "codex.sock");
@@ -322,13 +326,13 @@ fn a_peer_on_another_digest_is_refused_at_the_greeting_and_nothing_is_submitted(
     let found = capsule_peer.found();
     assert_eq!(
         found[0].received,
-        vec![Dispatch::Greet(CapsuleInput::greeting())]
+        vec![Dispatch::Greet(<CapsuleInput as Greeting>::greeting())]
     );
     assert!(found[0].ended_by_the_caller);
     let found = codex_peer.found();
     assert_eq!(
         found[0].received,
-        vec![Dispatch::Greet(CodexInput::greeting())]
+        vec![Dispatch::Greet(<CodexInput as Greeting>::greeting())]
     );
     assert!(found[0].ended_by_the_caller);
 }
@@ -352,14 +356,14 @@ fn a_peer_that_ends_the_connection_after_the_query_is_unanswered() {
     assert_eq!(
         capsule_peer.found()[0].received,
         vec![
-            Dispatch::Greet(CapsuleInput::greeting()),
+            Dispatch::Greet(<CapsuleInput as Greeting>::greeting()),
             Dispatch::Query(list_of("main"))
         ]
     );
     assert_eq!(
         codex_peer.found()[0].received,
         vec![
-            Dispatch::Greet(CodexInput::greeting()),
+            Dispatch::Greet(<CodexInput as Greeting>::greeting()),
             Dispatch::Query(CodexInput::List)
         ]
     );
@@ -424,7 +428,7 @@ fn a_peer_that_answers_twice_is_unanswered_and_the_next_call_is_answered() {
     assert_eq!(
         found[0].received,
         vec![
-            Dispatch::Greet(CapsuleInput::greeting()),
+            Dispatch::Greet(<CapsuleInput as Greeting>::greeting()),
             Dispatch::Query(list_of("main"))
         ]
     );

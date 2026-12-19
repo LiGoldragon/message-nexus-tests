@@ -1,5 +1,5 @@
 {
-  description = "Message Nexus tests — the tests of Message Nexus 0.2.0, apart from its code";
+  description = "Message Nexus tests — the tests of Message Nexus 0.3.0, apart from its code";
 
   inputs = {
     base.url = "github:LiGoldragon/build-base";
