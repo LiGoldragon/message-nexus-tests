@@ -1294,7 +1294,7 @@ rec {
       };
       "message-nexus-tests" = rec {
         crateName = "message-nexus-tests";
-        version = "0.2.0";
+        version = "0.2.1";
         edition = "2021";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "message_nexus_tests";

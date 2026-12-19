@@ -81,6 +81,29 @@ fn the_public_input_covers_what_it_names() {
     );
 }
 
+/// The public `Output` covers what it names: the request's id, the Loom's
+/// thread name, `Receiver` and the Nexus's `Unobserved` (message 0.2.0, from
+/// signal-message-nexus), so a change in any of them changes the greeting.
+#[test]
+fn the_public_output_covers_what_it_names() {
+    assert_eq!(
+        <message::signal::Output as Contracted>::CONTRACT_DIGEST,
+        Handshake::composed(
+            ContractDigest(3_262_193_978_729_562_088),
+            &[
+                <message::signal::RequestId as Contracted>::CONTRACT_DIGEST,
+                <loom::ThreadName as Contracted>::CONTRACT_DIGEST,
+                <message::signal::Receiver as Contracted>::CONTRACT_DIGEST,
+                <nexus::Unobserved as Contracted>::CONTRACT_DIGEST,
+            ],
+        ),
+    );
+    assert_eq!(
+        <message::signal::Output as Contracted>::CONTRACT_DIGEST,
+        ContractDigest(-6_979_333_394_201_024_320)
+    );
+}
+
 /// The meta `Input` covers the Capsule's `Session`, which it configures.
 #[test]
 fn the_meta_input_covers_the_capsules_session() {

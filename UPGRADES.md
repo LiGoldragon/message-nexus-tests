@@ -1,5 +1,21 @@
 # Upgrades
 
+## 0.2.1 — audit 98s8, findings 4 and 5
+
+Tests of message-nexus 0.3.0, as 0.2.0; no pin moves and the greetings stay
+(public `1242835372505823096`, meta `7477808729481109457`, the Capsule's
+`1933157206963538476`, the Codex Harness Nexus's `310933609081210913`).
+
+- **Finding 4.** `Pair::ended` (`tests/process.rs`) reaps the pair's leader
+  whatever `killpg` answers: the wait is made after a `killpg` failure other
+  than `ESRCH` too. A `killpg` failure and a wait failure are both told on
+  standard error, together when both happen.
+- **Finding 5.** `the_public_output_covers_what_it_names`
+  (`tests/contract.rs`): the public `Output` composes `RequestId`, the Loom's
+  `ThreadName`, `Receiver` and `nexus::Unobserved` (message 0.2.0, signal-message-nexus
+  `865d0e4`), and its digest `-6979333394201024320` is pinned.
+- **Counts.** 79 tests, 78 and 1 new.
+
 ## 0.2.0 — the tests of Message Nexus 0.3.0: the repin of 82n3, and the pair ended by `killpg`
 
 Tests of message-nexus 0.3.0 (UPGRADES there): 78 tests, 75 and 3 new. The
