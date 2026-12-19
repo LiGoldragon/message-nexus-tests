@@ -1,5 +1,16 @@
 # Upgrades
 
+## 0.1.1 — the live proof
+
+`proof/live-message.sh` proves the Message Nexus live on Prometheus: a test
+herdr session of four random letters, the Capsule pair (`e2edf14`), the Codex
+Harness pair (`8592cec`) on a private app-server and the Message pair, in one
+place. It covers List of a Claude and a Codex thread, a Notice to Codex
+answered by Luna, a multi-line Question reaching a Claude pane as one prompt,
+Down for a name not running, and a Result keeping its own id. Run on 19 Dec
+2026: all seven steps pass; transcript `/tmp/live-message-nndl.log` on
+Prometheus. No test and no pin changed.
+
 ## 0.1.0 — the tests of Message Nexus 0.2.0, in a repository of their own
 
 The tests of the Message Nexus (message-nexus 0.2.0, Notion message-nexus
